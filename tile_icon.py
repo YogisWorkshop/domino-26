@@ -2,9 +2,9 @@ from PySide6.QtGui import QPixmap, QPainter, QIcon
 from PySide6.QtCore import Qt
 
 import config
-from config import TILE_ICON_SIZE
 
-def render_tile_icon(tile_instance, size=TILE_ICON_SIZE):
+def render_tile_icon(tile_instance, size=None):
+    size = size or config.GRID_SIZE
     pixmap = QPixmap(size, size)
     pixmap.fill(Qt.GlobalColor.transparent)
 

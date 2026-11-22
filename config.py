@@ -16,6 +16,11 @@ TILE_ICON_SIZE = 80
 
 TRACK_WIDTH = 12
 
+SHOW_LABELS = True
+LABEL_FONT_SIZE = 20
+LABEL_MARGIN = 6
+LABEL_COLOR = "#000000"
+
 PANEL_COLS = SCREEN_WIDTH // GRID_SIZE
 PANEL_ROWS = SCREEN_HEIGHT // GRID_SIZE
 
@@ -60,14 +65,22 @@ DCCEX_PORT = 2560
 DCCEX_ADDRESSING = "DCC address"      # or "Turnout ID"
 
 APPEARANCE_SPECS = [
+    {"key": "TRACK_WIDTH", "label": "Track Width", "type": int, "min": 1, "max": 30},
+    {"key": "TILE_BORDER_WIDTH", "label": "Tile Border Width", "type": int, "min": 0, "max": 10},
+    {"key": "SHOW_LABELS", "label": "Show Labels", "type": bool},
+    {"key": "LABEL_FONT_SIZE", "label": "Label Font Size", "type": int, "min": 6, "max": 40},
+    {"key": "LABEL_MARGIN", "label": "Label Margin", "type": int, "min": 0, "max": 10}, 
+]
+
+COLOR_SPECS = [
     {"key": "TILE_COLOR", "label": "Tile Color", "type": "color"},
     {"key": "BACKGROUND_COLOR", "label": "Background Color", "type": "color"},
     {"key": "TRACK_COLOR", "label": "Track Color", "type": "color"},
     {"key": "INACTIVE_TRACK_COLOR", "label": "Inactive Track Color", "type": "color"},
-    {"key": "TRACK_WIDTH", "label": "Track Width", "type": int, "min": 1, "max": 30},
-    {"key": "TILE_BORDER_WIDTH", "label": "Tile Border Width", "type": int, "min": 0, "max": 10},
     {"key": "TILE_BORDER_COLOR", "label": "Tile Border Color", "type": "color"},
+    {"key": "LABEL_COLOR", "label": "Label Color", "type": "color"},
     {"key": "SELECTION_HIGHLIGHT_COLOR", "label": "Selection Highlight Color", "type": "color"},
+
 ]
 
 SYSTEM_SETTINGS = [
@@ -85,7 +98,7 @@ INTERFACE_SETTINGS = [
     {"key": "LOCONET_PORT", "label": "Serial Port", "type": str, "stations": ["LocoNet"]}
 ]
 
-SETTINGS_SPECS = APPEARANCE_SPECS + SYSTEM_SETTINGS + INTERFACE_SETTINGS
+SETTINGS_SPECS = APPEARANCE_SPECS + COLOR_SPECS + SYSTEM_SETTINGS + INTERFACE_SETTINGS
 
 DEFAULT_SETTINGS = {spec["key"]: globals()[spec["key"]] for spec in SETTINGS_SPECS}
 

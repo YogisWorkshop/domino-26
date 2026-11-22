@@ -1,10 +1,15 @@
 from PySide6.QtGui import QColor, QPen, QBrush
 from PySide6.QtCore import Qt
 
-from tile import Tile, Button
+from tile import Tile, Button, LABEL_POSITION_SPEC
 import config
 
 class Straight(Tile):
+    property_specs = [
+            {"key": "label", "label": "Label", "type": str, "default": ""},
+            LABEL_POSITION_SPEC,
+        ]
+    
     def __init__(self):
         super().__init__()
 
@@ -18,6 +23,11 @@ class Straight(Tile):
         painter.drawLine(self.edge_point("W"), self.edge_point("E"))
 
 class Diagonal(Tile):
+    property_specs = [
+            {"key": "label", "label": "Label", "type": str, "default": ""},
+            LABEL_POSITION_SPEC,
+        ]
+    
     def __init__(self):
         super().__init__()
 
@@ -31,6 +41,11 @@ class Diagonal(Tile):
         painter.drawLine(self.edge_point("W"), self.edge_point("S"))
 
 class DiagonalDouble(Tile):
+    property_specs = [
+            {"key": "label", "label": "Label", "type": str, "default": ""},
+            LABEL_POSITION_SPEC,
+        ]
+    
     def __init__(self):
         super().__init__()
 
@@ -46,6 +61,10 @@ class DiagonalDouble(Tile):
 
 
 class StraightBumper(Tile):
+    property_specs = [
+            {"key": "label", "label": "Label", "type": str, "default": ""},
+            LABEL_POSITION_SPEC,
+        ]
 
     def __init__(self):
         super().__init__()
@@ -65,7 +84,8 @@ class StraightBumper(Tile):
 class TrackButton(Button):
     property_specs = [
                 {"key": "id", "label": "ID", "type": str, "max_length": 10, "default": ""},
-                {"key": "label", "label": "Label", "type": str, "default": ""}, 
+                {"key": "label", "label": "Label", "type": str, "default": ""},
+                LABEL_POSITION_SPEC, 
                 {"key": "address", "label": "Address", "type": int, "default": 0},
                 {"key": "protocol", "label": "Protocol", "type": "choice", "choices": ["DCC", "MM"], "default": "DCC"},
                 {"key": "color", "label": "Color", "type": "choice", "choices": ["Red", "Green", "Blue"], "default": "Blue"},
@@ -89,6 +109,11 @@ class TrackButton(Button):
         painter.drawEllipse(center, radius, radius)
 
 class CrossingRight(Tile):
+    property_specs = [
+            {"key": "label", "label": "Label", "type": str, "default": ""},
+            LABEL_POSITION_SPEC,
+        ]
+    
     def __init__(self):
         super().__init__()
 
@@ -102,6 +127,11 @@ class CrossingRight(Tile):
         painter.drawLine(self.edge_point("W"), self.edge_point("S"))
 
 class CrossingLeft(Tile):
+    property_specs = [
+            {"key": "label", "label": "Label", "type": str, "default": ""},
+            LABEL_POSITION_SPEC,
+        ]
+    
     def __init__(self):
         super().__init__()
 

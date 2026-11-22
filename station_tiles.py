@@ -5,7 +5,7 @@ from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QPen, QPolygonF
 from PySide6.QtCore import Qt, QRectF, QPointF
 
 import config
-from tile import Tile
+from tile import Tile, LABEL_POSITION_SPEC
 from stations.bridge import ConnectionState
 
 
@@ -14,6 +14,7 @@ class StationTile(Tile):
     property_specs = [
         {"key": "id", "label": "ID", "type": str, "max_length": 10, "default": ""},
         {"key": "label", "label": "Label", "type": str, "default": ""},
+        LABEL_POSITION_SPEC,
     ]
 
     def _bridge(self):

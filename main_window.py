@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import (
-    QMainWindow, QGraphicsView, QWidget, QFrame,
+    QMainWindow, QGraphicsView, QWidget, QFrame, QGraphicsScene,
     QHBoxLayout, QVBoxLayout, QGridLayout, QPushButton)
 from PySide6.QtGui import QIcon, QShortcut, QKeySequence
 from PySide6.QtCore import Qt, QTimer, QSize
@@ -13,7 +13,7 @@ from tile_icon import render_tile_icon
 from properties_dialog import PropertiesDialog
 from settings_dialog import SettingsDialog
 import config
-from config import (SCREEN_WIDTH, SCREEN_HEIGHT, TILE_ICON_SIZE,
+from config import (SCREEN_WIDTH, SCREEN_HEIGHT,
                     GEAR_SIZE, GEAR_ICON_PATH,
                     PanelMode, Tool,
                     recompute_derived_settings)    
@@ -82,7 +82,8 @@ class MainWindow(QMainWindow):
         grid = QGridLayout(palette)
         grid.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
 
-        button_size = TILE_ICON_SIZE + 10
+        icon_size = config.GRID_SIZE
+        button_size = icon_size + 10
         spacing = 1
         margin = 0
 
@@ -90,30 +91,66 @@ class MainWindow(QMainWindow):
         grid.setContentsMargins(margin, margin, margin, margin)
 
         tile_types = list(TILE_CLASSES.values())
-        colums = 2
+
+        self.palette_grid = grid
+        self.palette_spacing = spacing
+        self.palette_button_size = button_size
+        self.palette_columns = 0
 
         self.place_buttons = {}
-        for index, tile_type in enumerate(tile_types):
+        for tile_type in tile_types:
             button = QPushButton()
-            button.setIcon(render_tile_icon(tile_type()))
-            button.setIconSize(QSize(TILE_ICON_SIZE, TILE_ICON_SIZE))
-            button.setFixedSize(TILE_ICON_SIZE + 10, TILE_ICON_SIZE + 10)
+            button.setIcon(render_tile_icon(tile_type(), icon_size))
+            button.setIconSize(QSize(icon_size, icon_size))
+            button.setFixedSize(button_size, button_size)
             button.setCheckable(True)
             button.setStyleSheet(f"""
+                        QPushButton {{
+                            min-width: {button_size}px;
+                            max-width: {button_size}px;
+                            min-height: {button_size}px;
+                            max-height: {button_size}px;
+                            padding: 0px;
+                        }}
                         QPushButton:checked {{
                             background-color: {config.SELECTION_HIGHLIGHT_COLOR}
                         }}
                     """)
             button.clicked.connect(lambda checked, t=tile_type: self.arm_place(t))
-
-            row, col = divmod(index, colums)
-            grid.addWidget(button, row, col)
-
             self.place_buttons[tile_type] = button
 
-        pallete_width = colums * button_size + (colums -1) * spacing + 2 * margin
-        palette.setFixedWidth(pallete_width)
+        self.palette_widget = palette
+        self.layout_palette(10_000)      # start with 2 columns; resizeEvent refines it
         return palette
+
+    MIN_PALETTE_COLUMNS = 2
+    MAX_PALETTE_COLUMNS = 3
+
+    def layout_palette(self, available_height):
+        step = self.palette_button_size + self.palette_spacing
+        count = len(self.place_buttons)
+
+        columns = self.MIN_PALETTE_COLUMNS
+        while columns < self.MAX_PALETTE_COLUMNS:
+            rows = -(-count // columns)          # ceiling division
+            if rows * step <= available_height:
+                break
+            columns += 1
+
+        if columns == self.palette_columns:
+            return
+        self.palette_columns = columns
+
+        for button in self.place_buttons.values():
+            self.palette_grid.removeWidget(button)
+        for index, button in enumerate(self.place_buttons.values()):
+            row, col = divmod(index, columns)
+            self.palette_grid.addWidget(button, row, col)
+
+        self.palette_widget.setFixedWidth(columns * self.palette_button_size + (columns - 1) * self.palette_spacing)
+
+    def update_palette_layout(self):
+        self.layout_palette(self.view.height())
 
     def _build_tool_palette(self):
         palette = QWidget()
@@ -163,6 +200,7 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        QTimer.singleShot(0, self.update_palette_layout)
         self.fit_scene_to_view()
         self.position_edit_button()
 
@@ -180,6 +218,7 @@ class MainWindow(QMainWindow):
             save_layout(self.scene)
 
         self.scene.mode = mode
+        self.scene.invalidate(self.scene.sceneRect(), QGraphicsScene.SceneLayer.BackgroundLayer)
         self.scene.tool = Tool.SELECT
         self.scene.armed_tile_type = None
         self.scene.clear_selection()
@@ -189,6 +228,7 @@ class MainWindow(QMainWindow):
         self.update_tool_buttons()
         QTimer.singleShot(0, self.fit_scene_to_view)
         QTimer.singleShot(0, self.position_edit_button)
+        QTimer.singleShot(0, self.update_palette_layout)
         print(f"Mode: {mode.name}")
 
     def toggle_mode(self):

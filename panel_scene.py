@@ -26,7 +26,11 @@ class PanelScene(QGraphicsScene):
         scene_rect = self.sceneRect()
         draw_rect = rect.intersected(scene_rect)
 
-        painter.fillRect(draw_rect, QColor(config.TILE_COLOR))
+        if self.mode == PanelMode.EDIT:
+            fill = config.BACKGROUND_COLOR
+        else:
+            fill = config.TILE_COLOR
+        painter.fillRect(draw_rect, QColor(fill))
 
         pen = QPen(QColor(config.TILE_BORDER_COLOR))
         pen.setWidth(config.TILE_BORDER_WIDTH)

@@ -1,9 +1,12 @@
 from PySide6.QtWidgets import QGraphicsItem
-from PySide6.QtGui import QBrush, QColor, QPen, QPainter
+from PySide6.QtGui import QBrush, QColor, QPen, QPainter, QFont, QFontMetrics
 from PySide6.QtCore import Qt, QRectF, QPointF, QTimer
 
 import config
 from config import PanelMode, Tool
+
+LABEL_POSITION_SPEC = {"key": "label_position", "label": "Label Position", "type": "choice",
+                       "choices": ["Top", "Center", "Bottom"], "default": "Bottom"}
 
 def uses_turnout_id():
     """True when the station wants the tile's ID (a number) instead of Address and Protocol."""
@@ -46,11 +49,59 @@ class Tile(QGraphicsItem):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setClipRect(self.boundingRect())
         self.draw(painter)
+        self.draw_label(painter)
         if self.selected:
             self._draw_selection_highlight(painter)
 
     def draw(self, painter):
         pass
+
+    LABEL_PADDING = 4     # gap between the text and the edge of its strip
+
+    def draw_label(self, painter):
+        """The tile's label: one font size for all, upright, clipped to the tile."""
+        text = getattr(self, "label", "")
+        if not config.SHOW_LABELS or not text:
+            return
+
+        size = config.GRID_SIZE
+        painter.save()
+        # The tile may be rotated. Turn the painter back so the text stays upright and
+        # "Top" always means the top of the screen (the tile is square, so it still fits).
+        center = self.boundingRect().center()
+        painter.translate(center)
+        painter.rotate(-self.rotation())
+        painter.translate(-center)
+
+        font = QFont()
+        font.setPixelSize(config.LABEL_FONT_SIZE)
+        painter.setFont(font)
+        metrics = QFontMetrics(font)
+
+        room = size - 2 * (config.LABEL_MARGIN + self.LABEL_PADDING)
+
+        text_width = metrics.horizontalAdvance(text)
+        box_width = min(text_width, room) + 2 * self.LABEL_PADDING
+        box_height = metrics.height()
+        position = getattr(self, "label_position", "Bottom")
+        if position == "Top":
+            top = config.LABEL_MARGIN
+        elif position == "Center":
+            top = (size - box_height) / 2
+        else:
+            top = size - config.LABEL_MARGIN - box_height
+        box = QRectF((size - box_width) / 2, top, box_width, box_height)
+
+        # a strip in the tile color keeps the text readable where it crosses a track line
+        strip = QColor(config.TILE_COLOR)
+        strip.setAlpha(156)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(strip))
+        painter.drawRoundedRect(box, 3, 3)
+
+        painter.setPen(QColor(config.LABEL_COLOR))
+        painter.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+        painter.restore()
 
     def draw_tile_background(self, painter):
         painter.setBrush(QBrush(QColor(config.TILE_COLOR)))
@@ -167,20 +218,21 @@ class Tile(QGraphicsItem):
             setattr(tile, spec["key"], tile_value)
         return tile
 
-# class Empty(Tile):
-#     def __init__(self):
-#         super().__init__()
+class Empty(Tile):
+    """A blank tile. With a label it works as a small text plate."""
+    property_specs = [
+        {"key": "label", "label": "Label", "type": str, "default": ""},
+        LABEL_POSITION_SPEC,
+    ]
 
-#     def on_tap(self):
-#         pass
-    
-#     def draw(self, painter):
-#         self.draw_tile_background(painter)
+    def draw(self, painter):
+        self.draw_tile_background(painter)
 
 class Button(Tile):
     property_specs = [
             {"key": "id", "label": "ID", "type": str, "max_length": 10, "default": ""},
-            {"key": "label", "label": "Label", "type": str, "default": ""}, 
+            {"key": "label", "label": "Label", "type": str, "default": ""},
+            LABEL_POSITION_SPEC,
             {"key": "address", "label": "Address", "type": int, "default": 0},
             {"key": "protocol", "label": "Protocol", "type": "choice", "choices": ["DCC", "MM"], "default": "DCC"},
             {"key": "color", "label": "Color", "type": "choice", "choices": ["Red", "Green", "Blue"], "default": "Blue"},

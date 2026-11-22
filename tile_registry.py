@@ -1,4 +1,4 @@
-from tile import Button
+from tile import Button, Empty
 from turnout import TurnoutRight, TurnoutLeft, Turnout3Way, Signal
 from straight import (Straight, StraightBumper, Diagonal, DiagonalDouble, 
                       TrackButton, CrossingRight, CrossingLeft)
@@ -8,6 +8,7 @@ TILE_CLASSES = {
     "TurnoutRight": TurnoutRight,
     "TurnoutLeft": TurnoutLeft,
     "Turnout3Way": Turnout3Way,
+    "Empty": Empty,
     "Straight": Straight,
     "StraightBumper": StraightBumper,
     "Diagonal": Diagonal,

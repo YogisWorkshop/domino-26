@@ -7,7 +7,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtCore import Qt
 
 import config
-from config import APPEARANCE_SPECS, SYSTEM_SETTINGS, INTERFACE_SETTINGS
+from config import APPEARANCE_SPECS, COLOR_SPECS, SYSTEM_SETTINGS, INTERFACE_SETTINGS
 from settings_io import load_saved_settings
 
 
@@ -26,6 +26,7 @@ class SettingsDialog(QDialog):
 
         tabs = QTabWidget()
         tabs.addTab(self._build_page(APPEARANCE_SPECS), "Appearance")
+        tabs.addTab(self._build_page(COLOR_SPECS), "Color")
         tabs.addTab(self._build_page(INTERFACE_SETTINGS, columns=1), "Interface")
         tabs.addTab(
             self._build_page(

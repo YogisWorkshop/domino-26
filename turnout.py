@@ -1,7 +1,7 @@
 import config
 from PySide6.QtGui import QBrush, QColor, QPen, QPainter
 from PySide6.QtCore import Qt, QRectF, QPointF, QTimer
-from tile import Tile, uses_turnout_id
+from tile import Tile, uses_turnout_id, LABEL_POSITION_SPEC
 
 class Turnout(Tile):
     """A two-way turnout that a command station can drive.
@@ -14,6 +14,7 @@ class Turnout(Tile):
     property_specs = [
         {"key": "id", "label": "ID", "type": str, "max_length": 10, "default": ""},
         {"key": "label", "label": "Label", "type": str, "default": ""},
+        LABEL_POSITION_SPEC,
         {"key": "address", "label": "Address", "type": int, "default": 0},
         {"key": "protocol", "label": "Protocol", "type": "choice", "choices": ["DCC", "MM"], "default": "DCC"},
         {"key": "invert", "label": "Invert Display", "type": bool, "default": False},
@@ -167,6 +168,7 @@ class Turnout3Way(Tile):
         {"key": "id", "label": "ID", "type": str, "max_length": 10, "default": ""},
         {"key": "id2", "label": "Right ID", "type": str, "max_length": 10, "default": ""},
         {"key": "label", "label": "Label", "type": str, "default": ""},
+        LABEL_POSITION_SPEC,
         {"key": "address", "label": "Left Address", "type": int, "default": 0},
         {"key": "address2", "label": "Right Address", "type": int, "default": 0},
         {"key": "protocol", "label": "Protocol", "type": "choice", "choices": ["DCC", "MM"], "default": "DCC"}
@@ -296,7 +298,8 @@ class Turnout3Way(Tile):
 class Signal(Tile):
     property_specs = [
         {"key": "id", "label": "ID", "type": str, "max_length": 10, "default": ""},
-        {"key": "label", "label": "Label", "type": str, "default": ""}, 
+        {"key": "label", "label": "Label", "type": str, "default": ""},
+        LABEL_POSITION_SPEC, 
         {"key": "address", "label": "Address", "type": int, "default": 0},
         {"key": "protocol", "label": "Protocol", "type": "choice", "choices": ["DCC", "MM"], "default": "DCC"}
         ]
