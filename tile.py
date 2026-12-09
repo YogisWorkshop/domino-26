@@ -12,6 +12,14 @@ def uses_turnout_id():
     """True when the station wants the tile's ID (a number) instead of Address and Protocol."""
     return config.STATION_TYPE == "DCC-EX" and config.DCCEX_ADDRESSING == "Turnout ID"
 
+def uses_protocol():
+    """False when the station has no MM/DCC choice (LocoNet, DCC-EX): the Protocol field is then ignored."""
+    return config.STATION_TYPE not in ("LocoBuffer", "DCC-EX")
+
+def wire_protocol(protocol):
+    """The protocol as the bridge reports it back: always "DCC" for stations without the choice."""
+    return protocol if uses_protocol() else "DCC"
+
 class Tile(QGraphicsItem):
     property_specs = []
 
@@ -218,6 +226,56 @@ class Tile(QGraphicsItem):
             setattr(tile, spec["key"], tile_value)
         return tile
 
+class StationOutput:
+    """For tiles that drive ONE station address as an on/off output: buttons and signals.
+
+    "On" (a lit button, a red signal) is the thrown position, "off" is closed. A tile can
+    start the other way round (on_is_closed), and Invert Display swaps it again. Like a
+    turnout, the picture follows what the station reports, not the tap. Without a station,
+    or with no address set, the tile just flips itself, as before.
+
+    The tile supplies set_output(on) to change its own picture.
+    """
+    numeric_id_keys = ("id",)
+    on_is_closed = False                  # True: "on" is closed (g) on the wire instead of thrown (r)
+
+    def _flip(self):
+        """True when "on" means closed (g): the tile's own default, swapped by Invert Display."""
+        return self.on_is_closed != self.invert
+
+    def field_state(self, key):
+        if uses_turnout_id() and key in ("address", "protocol"):
+            return "disabled"             # the ID is what the DCC-EX uses
+        if key == "protocol" and not uses_protocol():
+            return "disabled"
+        return "normal"
+
+    def station_key(self):
+        """(address, protocol) as the station knows this output, or None if not usable."""
+        if uses_turnout_id():
+            number = int(self.id) if self.id.isdigit() else 0
+            return (number, "DCC") if number > 0 else None
+        return (self.address, wire_protocol(self.protocol)) if self.address > 0 else None
+
+    def request_output(self, on):
+        scene = self.scene()
+        bridge = scene.bridge if scene is not None else None
+        key = self.station_key()
+        if key is None:
+            if bridge is not None and uses_turnout_id():
+                print("DCC-EX in Turnout ID mode needs a number as ID")
+                return
+            self.set_output(on)               # no address: just a picture
+        elif bridge is None:
+            self.set_output(on)               # no station: just a picture
+        else:
+            bridge.send_turnout(key[0], key[1], on != self._flip())   # the picture changes when it answers
+
+    def on_station_turnout(self, address, protocol, diverging):
+        if self.station_key() == (address, protocol):
+            self.set_output(diverging != self._flip())
+            self.update()
+
 class Empty(Tile):
     """A blank tile. With a label it works as a small text plate."""
     property_specs = [
@@ -228,7 +286,8 @@ class Empty(Tile):
     def draw(self, painter):
         self.draw_tile_background(painter)
 
-class Button(Tile):
+class Button(StationOutput,Tile):
+    on_is_closed = True                       # a lit button sends g (closed), a dark one r (thrown)
     property_specs = [
             {"key": "id", "label": "ID", "type": str, "max_length": 10, "default": ""},
             {"key": "label", "label": "Label", "type": str, "default": ""},
@@ -237,22 +296,25 @@ class Button(Tile):
             {"key": "protocol", "label": "Protocol", "type": "choice", "choices": ["DCC", "MM"], "default": "DCC"},
             {"key": "color", "label": "Color", "type": "choice", "choices": ["Red", "Green", "Blue"], "default": "Blue"},
             {"key": "mode", "label": "Mode", "type": "choice", "choices": ["Toggle", "Momentary"], "default": "Toggle"},
+            {"key": "invert", "label": "Invert Display", "type": bool, "default": False},
             ]
     
     def __init__(self):
         super().__init__()
         self.on_state = False
 
+    def set_output(self, on):
+        self.on_state = on
+
     def on_tap(self):
         if self.mode == "Momentary":
-            self.on_state = True
+            self.request_output(True)
         else:
-            self.on_state = not self.on_state
+            self.request_output(not self.on_state)
 
     def on_release(self):
         if self.mode == "Momentary":
-            self.on_state = False
-
+            self.request_output(False)
     def draw(self, painter):
         self.draw_tile_background(painter)
 

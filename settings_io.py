@@ -2,12 +2,12 @@ import json
 import os
 
 import config
-from config import SETTINGS_SPECS
+from config import SETTINGS_SPECS, COLOR_SPECS
 
 SETTINGS_FILE = os.path.join(os.path.dirname(__file__), "settings.json")
 
 def save_settings(overrides=None):
-    data = {spec["key"]: getattr(config, spec["key"]) for spec in SETTINGS_SPECS}
+    data = {spec["key"]: getattr(config, spec["key"]) for spec in SETTINGS_SPECS + COLOR_SPECS}
     if overrides:
             data.update(overrides)
     text = json.dumps(data, indent=2)       # if this fails, the real file is untouched

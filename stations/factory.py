@@ -26,6 +26,13 @@ def create_bridge():
             print("DCC-EX needs a host / IP address")
             return None
         return DccexBridge(config.STATION_HOST, config.DCCEX_PORT, config.DCCEX_ADDRESSING == "Turnout ID")
+
+    if config.STATION_TYPE == "LocoBuffer":
+        if not config.LOCONET_PORT:
+            print("LocoNet needs a serial port")
+            return None
+        from stations.loconet.loconet_bridge import LoconetBridge
+        return LoconetBridge(config.LOCONET_PORT, int(config.LOCONET_BAUD), config.LOCONET_FLOW == "RTS/CTS")
     
     if config.STATION_TYPE != "None":
         print(f"Station type {config.STATION_TYPE} in not implemented yet")

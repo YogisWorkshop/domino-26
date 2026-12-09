@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (
     QDialog, QFormLayout, QSpinBox, QLineEdit, QComboBox, QPushButton,
     QTabWidget, QColorDialog, QDialogButtonBox, QWidget, QVBoxLayout,
-    QLabel, QScrollArea, QHBoxLayout, QCheckBox
+    QLabel, QScrollArea, QHBoxLayout, QCheckBox,
 )
 from PySide6.QtGui import QColor
 from PySide6.QtCore import Qt
@@ -9,6 +9,7 @@ from PySide6.QtCore import Qt
 import config
 from config import APPEARANCE_SPECS, COLOR_SPECS, SYSTEM_SETTINGS, INTERFACE_SETTINGS
 from settings_io import load_saved_settings
+from serial_port_combo import PortComboBox
 
 
 class SettingsDialog(QDialog):
@@ -111,6 +112,9 @@ class SettingsDialog(QDialog):
             field.setCurrentText(current_value)
             return field
 
+        if spec["type"] == "serial_port":
+            return PortComboBox(current_value)
+
         if spec["type"] == "color":
             field = QPushButton()
             self._update_color_button(field, current_value)
@@ -177,7 +181,7 @@ class SettingsDialog(QDialog):
 
     def apply_settings(self):
         """Appearance and interface values go live right away."""
-        for spec in APPEARANCE_SPECS + INTERFACE_SETTINGS:
+        for spec in APPEARANCE_SPECS + COLOR_SPECS + INTERFACE_SETTINGS:
             setattr(config, spec["key"], self._field_value(self.fields[spec["key"]]))
 
     def pending_system_values(self):

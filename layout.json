@@ -1,5 +1,5 @@
 {
-  "grid_size": 60,
+  "grid_size": 80,
   "tiles": [
     {
       "type": "TurnoutRight",
@@ -102,8 +102,9 @@
       "id": "",
       "label": "",
       "label_position": "Bottom",
-      "address": 0,
+      "address": 4,
       "protocol": "DCC",
+      "invert": false,
       "col": 12,
       "row": 1
     },
@@ -113,10 +114,11 @@
       "id": "",
       "label": "Tegg",
       "label_position": "Top",
-      "address": 0,
+      "address": 5,
       "protocol": "DCC",
       "color": "Red",
       "mode": "Toggle",
+      "invert": false,
       "col": 2,
       "row": 3
     },
@@ -126,10 +128,11 @@
       "id": "",
       "label": "",
       "label_position": "Bottom",
-      "address": 0,
+      "address": 5,
       "protocol": "DCC",
       "color": "Blue",
       "mode": "Toggle",
+      "invert": false,
       "col": 3,
       "row": 3
     },

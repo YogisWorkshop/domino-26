@@ -289,7 +289,7 @@ class MainWindow(QMainWindow):
 
     def _station_settings(self):
         return (config.STATION_TYPE, config.STATION_HOST, config.LOCONET_PORT,
-                config.DCCEX_PORT, config.DCCEX_ADDRESSING)
+                config.LOCONET_BAUD, config.LOCONET_FLOW, config.DCCEX_PORT, config.DCCEX_ADDRESSING)
 
     def open_settings(self):
         dialog = SettingsDialog(parent=self)

@@ -56,11 +56,13 @@ LONG_PRESS_MS = 1000
 
 CONFIRM_TIMEOUT_MS = 2000
 
-STATION_TYPES = ["None", "Simulator", "ECoS", "CS3", "DCC-EX", "LocoNet"]
+STATION_TYPES = ["None", "Simulator", "ECoS", "CS3", "DCC-EX", "LocoBuffer"]
 
 STATION_TYPE = "None"
 STATION_HOST = ""
 LOCONET_PORT = ""
+LOCONET_BAUD = "57600"
+LOCONET_FLOW = "None"          # or "RTS/CTS"
 DCCEX_PORT = 2560
 DCCEX_ADDRESSING = "DCC address"      # or "Turnout ID"
 
@@ -95,7 +97,9 @@ INTERFACE_SETTINGS = [
     {"key": "STATION_HOST", "label": "Host / IP Address", "type": str, "stations": ["ECoS", "CS3", "DCC-EX"]},
     {"key": "DCCEX_PORT", "label": "Port", "type": int, "min": 1, "max": 65535, "stations": ["DCC-EX"]},
     {"key": "DCCEX_ADDRESSING", "label": "DCC-EX Addressing", "type": "choice", "choices": ["DCC address", "Turnout ID"], "stations": ["DCC-EX"]},
-    {"key": "LOCONET_PORT", "label": "Serial Port", "type": str, "stations": ["LocoNet"]}
+    {"key": "LOCONET_PORT", "label": "Serial Port", "type": "serial_port", "stations": ["LocoBuffer"]},
+    {"key": "LOCONET_BAUD", "label": "Baud Rate", "type": "choice", "choices": ["57600", "115200", "38400", "19200"], "stations": ["LocoBuffer"]},
+    {"key": "LOCONET_FLOW", "label": "Flow Control", "type": "choice", "choices": ["None", "RTS/CTS"], "stations": ["LocoBuffer"]},
 ]
 
 SETTINGS_SPECS = APPEARANCE_SPECS + COLOR_SPECS + SYSTEM_SETTINGS + INTERFACE_SETTINGS

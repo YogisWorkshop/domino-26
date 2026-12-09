@@ -128,6 +128,7 @@ class StationBridge(QObject):
             self._close()
             return
         if error is not None:
+            print(f"Connection failed: {error!r}")
             self._close()
             self._set_state(ConnectionState.LOST)
             self._retry_timer.start(self.RETRY_MS)

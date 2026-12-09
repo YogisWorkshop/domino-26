@@ -90,6 +90,7 @@ class TrackButton(Button):
                 {"key": "protocol", "label": "Protocol", "type": "choice", "choices": ["DCC", "MM"], "default": "DCC"},
                 {"key": "color", "label": "Color", "type": "choice", "choices": ["Red", "Green", "Blue"], "default": "Blue"},
                 {"key": "mode", "label": "Mode", "type": "choice", "choices": ["Toggle", "Momentary"], "default": "Toggle"},
+                {"key": "invert", "label": "Invert Display", "type": bool, "default": False},
                 ]
     
     def __init__(self):

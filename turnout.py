@@ -1,7 +1,8 @@
 import config
 from PySide6.QtGui import QBrush, QColor, QPen, QPainter
 from PySide6.QtCore import Qt, QRectF, QPointF, QTimer
-from tile import Tile, uses_turnout_id, LABEL_POSITION_SPEC
+from tile import (Tile, StationOutput, uses_turnout_id, LABEL_POSITION_SPEC,
+                  uses_protocol, wire_protocol)
 
 class Turnout(Tile):
     """A two-way turnout that a command station can drive.
@@ -35,6 +36,8 @@ class Turnout(Tile):
     def field_state(self, key):
         if uses_turnout_id() and key in ("address", "protocol"):
             return "disabled"             # the ID is what the DCC-EX uses
+        if key == "protocol" and not uses_protocol():
+            return "disabled"
         return "normal"
 
     def station_key(self):
@@ -42,7 +45,7 @@ class Turnout(Tile):
         if uses_turnout_id():
             number = int(self.id) if self.id.isdigit() else 0
             return (number, "DCC") if number > 0 else None
-        return (self.address, self.protocol) if self.address > 0 else None
+        return (self.address, wire_protocol(self.protocol)) if self.address > 0 else None
 
     def _turnouts(self):
         scene = self.scene()
@@ -178,6 +181,8 @@ class Turnout3Way(Tile):
     def field_state(self, key):
         if uses_turnout_id():
             return "disabled" if key in ("address", "address2", "protocol") else "normal"
+        if key == "protocol" and not uses_protocol():
+            return "disabled"
         return "hidden" if key == "id2" else "normal"
 
     def field_label(self, spec):
@@ -192,7 +197,7 @@ class Turnout3Way(Tile):
             right = int(self.id2) if self.id2.isdigit() else 0
             protocol = "DCC"
         else:
-            left, right, protocol = self.address, self.address2, self.protocol
+            left, right, protocol = self.address, self.address2, wire_protocol(self.protocol)
         if left <= 0 or right <= 0 or left == right:
             return None
         return (left, right, protocol)
@@ -295,21 +300,25 @@ class Turnout3Way(Tile):
             self.draw_line(painter, "W", "E", active=True)
 
 
-class Signal(Tile):
+class Signal(StationOutput,Tile):
     property_specs = [
         {"key": "id", "label": "ID", "type": str, "max_length": 10, "default": ""},
         {"key": "label", "label": "Label", "type": str, "default": ""},
         LABEL_POSITION_SPEC, 
         {"key": "address", "label": "Address", "type": int, "default": 0},
-        {"key": "protocol", "label": "Protocol", "type": "choice", "choices": ["DCC", "MM"], "default": "DCC"}
+        {"key": "protocol", "label": "Protocol", "type": "choice", "choices": ["DCC", "MM"], "default": "DCC"},
+        {"key": "invert", "label": "Invert Display", "type": bool, "default": False},
         ]
 
     def __init__(self):
         super().__init__()
         self.show_red = False
 
+    def set_output(self, on):
+        self.show_red = on
+
     def on_tap(self):
-         self.show_red = not self.show_red
+        self.request_output(not self.show_red)
 
     def draw(self, painter):
         self.draw_tile_background(painter)
