@@ -12,3 +12,5 @@ wheels/
 
 *Zone.Identifier
 *.tmp
+settings.json
+layout.json

@@ -21,7 +21,7 @@ class LoconetBridge(StationBridge):
     ECHO_TIMEOUT = 0.5        # how long to wait for our own command to come back
     BOOT_SECONDS = 2.0        # Arduinos restart when the port is opened; give them time
     SLOT_REPLY_SECONDS = 0.5  # how long to wait for the command station's track status
-    DEBUG = True              # True: print every turnout command sent and seen on the bus
+    DEBUG = False             # True: print every turnout command sent and seen on the bus
 
     def __init__(self, port_name, baud=57600, rtscts=False):
         super().__init__()
